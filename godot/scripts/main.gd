@@ -13,6 +13,7 @@ var nearby_npc := ""
 var time_of_day := 0.0
 var world_root: Node3D
 var saved_position := Vector3(0, 0, 21)
+var autosave_elapsed := 0.0
 
 const OBJECTIVES := [
     "Поговори с водителем у старой автобусной остановки",
@@ -237,6 +238,7 @@ func _spawn_detailed_old_town(positions: Array) -> bool:
         instance.position = Vector3(positions[i].x, 0.0, positions[i].y)
         instance.scale = Vector3.ONE * [0.62, 0.48, 0.34][i % 3]
         world_root.add_child(instance)
+        _add_building_collision(instance, Vector3(12, 16, 12), 7.5)
     return true
 
 func _spawn_detailed_skyline() -> bool:
@@ -252,7 +254,18 @@ func _spawn_detailed_skyline() -> bool:
         instance.position = Vector3(x, 0.0, -94.0 - float(i % 3) * 4.0)
         instance.scale = Vector3.ONE * (0.72 + float(i % 4) * 0.08)
         world_root.add_child(instance)
+        _add_building_collision(instance, Vector3(14, 34, 14), 16.0)
     return true
+
+func _add_building_collision(building: Node3D, size: Vector3, center_y: float) -> void:
+    var body := StaticBody3D.new()
+    var collision := CollisionShape3D.new()
+    var shape := BoxShape3D.new()
+    shape.size = size
+    collision.shape = shape
+    collision.position.y = center_y
+    body.add_child(collision)
+    building.add_child(body)
 
 func _build_outer_districts(asphalt: Material, concrete: Material, grass: Material, roof: Material, brick: Material) -> void:
     # The playable city extends beyond the central story route into residential,
@@ -290,6 +303,7 @@ func _build_outer_districts(asphalt: Material, concrete: Material, grass: Materi
         building.position = Vector3(lots[i].x, 0.0, lots[i].y)
         building.scale = Vector3.ONE * [0.42, 0.36, 0.30][i % 3]
         world_root.add_child(building)
+        _add_building_collision(building, Vector3(12, 16, 12), 7.5)
     # A quiet park and a small transport depot give the outskirts a second destination.
     for i in range(7):
         var tree := Node3D.new()
@@ -431,6 +445,10 @@ func _process(_delta: float) -> void:
     if Input.is_action_just_pressed("interact"):
         _interact()
     time_of_day=fmod(time_of_day+_delta*0.002,1.0)
+    autosave_elapsed += _delta
+    if autosave_elapsed >= 12.0:
+        autosave_elapsed = 0.0
+        _save_game()
 
 func _interact() -> void:
     if nearby_npc=="" or dialog_panel.visible:
@@ -466,6 +484,8 @@ func _load_game() -> void:
         saved_position = Vector3(float(parsed.get("x", 0.0)), 0.0, float(parsed.get("z", 21.0)))
 
 func _save_game() -> void:
+    if player == null:
+        return
     var data={"stage":current_stage,"x":player.position.x,"z":player.position.z}
     var file:=FileAccess.open("user://kasargi_save.json",FileAccess.WRITE)
     if file:
