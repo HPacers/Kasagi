@@ -20,27 +20,41 @@ var camera_pivot: Node3D
 
 func _ready() -> void:
     name = "Player"
-    var capsule := CapsuleMesh.new()
-    capsule.radius = 0.38
-    capsule.height = 1.8
-    var body_mesh := MeshInstance3D.new()
-    body_mesh.mesh = capsule
-    body_mesh.position.y = 0.9
-    var body_mat := StandardMaterial3D.new()
-    body_mat.albedo_color = Color(0.12, 0.42, 0.48)
-    body_mat.metallic = 0.12
-    body_mat.roughness = 0.62
-    body_mesh.material_override = body_mat
-    add_child(body_mesh)
-    var head := MeshInstance3D.new()
-    var head_mesh := SphereMesh.new()
-    head_mesh.radius = 0.22
-    head_mesh.height = 0.44
-    head.mesh = head_mesh
-    head.position = Vector3(0, 1.83, 0)
-    head.material_override = StandardMaterial3D.new()
-    head.material_override.albedo_color = Color(0.72, 0.52, 0.38)
-    add_child(head)
+    var character_scene := load("res://assets/characters/CesiumMan.glb") as PackedScene if ResourceLoader.exists("res://assets/characters/CesiumMan.glb") else null
+    if character_scene != null:
+        var character_model := character_scene.instantiate() as Node3D
+        character_model.name = "DetailedCharacter"
+        character_model.scale = Vector3.ONE * 0.92
+        add_child(character_model)
+        var animation_players := character_model.find_children("*", "AnimationPlayer", true, false)
+        if animation_players.size() > 0:
+            var animation_player := animation_players[0] as AnimationPlayer
+            var animation_names := animation_player.get_animation_list()
+            if animation_names.size() > 0:
+                animation_player.play(animation_names[0])
+    else:
+        var capsule := CapsuleMesh.new()
+        capsule.radius = 0.38
+        capsule.height = 1.8
+        var body_mesh := MeshInstance3D.new()
+        body_mesh.mesh = capsule
+        body_mesh.position.y = 0.9
+        var body_mat := StandardMaterial3D.new()
+        body_mat.albedo_color = Color(0.12, 0.42, 0.48)
+        body_mat.metallic = 0.12
+        body_mat.roughness = 0.62
+        body_mesh.material_override = body_mat
+        add_child(body_mesh)
+        var head := MeshInstance3D.new()
+        var head_mesh := SphereMesh.new()
+        head_mesh.radius = 0.22
+        head_mesh.height = 0.44
+        head.mesh = head_mesh
+        head.position = Vector3(0, 1.83, 0)
+        var head_mat := StandardMaterial3D.new()
+        head_mat.albedo_color = Color(0.72, 0.52, 0.38)
+        head.material_override = head_mat
+        add_child(head)
     var collision := CollisionShape3D.new()
     var shape := CapsuleShape3D.new()
     shape.radius = 0.38
