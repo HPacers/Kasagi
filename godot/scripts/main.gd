@@ -128,29 +128,31 @@ func _build_city() -> void:
         _box(world_root, Vector3(0.22, 0.012, 5.0), Vector3(0, 0.08, z), _mat(Color(0.88, 0.78, 0.57)))
     # Old town: irregular low-rise blocks with inset-looking window bands and parapets.
     var old_positions := [Vector2(-24,-38),Vector2(-29,-8),Vector2(-25,24),Vector2(25,-42),Vector2(29,-7),Vector2(25,27),Vector2(-43,12),Vector2(43,15)]
-    for i in old_positions.size():
-        var p := old_positions[i]
-        var w := 9.0 + float(i % 3) * 2.0
-        var h := 7.5 + float(i % 4) * 1.6
-        var d := 10.0 + float(i % 2) * 3.0
-        var base_mat: Material = [sand, cream, brick, concrete][i % 4]
-        _box(world_root, Vector3(w,h,d), Vector3(p.x,h/2,p.y), base_mat, true)
-        _box(world_root, Vector3(w+0.35,0.65,d+0.35), Vector3(p.x,h+0.22,p.y), roof)
-        for floor in range(1, int(h/2.5)+1):
-            for side in [-1,1]:
-                for col in range(2):
-                    var wx := p.x + (float(col)-0.5)*w*0.52
-                    _box(world_root, Vector3(1.05,1.15,0.10), Vector3(wx, floor*2.35, p.y+side*(d/2+0.06)), glass)
-                    _box(world_root, Vector3(1.22,0.12,0.18), Vector3(wx, floor*2.35-0.64, p.y+side*(d/2+0.08)), roof)
+    if not _spawn_detailed_old_town(old_positions):
+        for i in old_positions.size():
+            var p := old_positions[i]
+            var w := 9.0 + float(i % 3) * 2.0
+            var h := 7.5 + float(i % 4) * 1.6
+            var d := 10.0 + float(i % 2) * 3.0
+            var base_mat: Material = [sand, cream, brick, concrete][i % 4]
+            _box(world_root, Vector3(w,h,d), Vector3(p.x,h/2,p.y), base_mat, true)
+            _box(world_root, Vector3(w+0.35,0.65,d+0.35), Vector3(p.x,h+0.22,p.y), roof)
+            for floor_index in range(1, int(h/2.5)+1):
+                for side in [-1,1]:
+                    for col in range(2):
+                        var wx := p.x + (float(col)-0.5)*w*0.52
+                        _box(world_root, Vector3(1.05,1.15,0.10), Vector3(wx, floor_index*2.35, p.y+side*(d/2+0.06)), glass)
+                        _box(world_root, Vector3(1.22,0.12,0.18), Vector3(wx, floor_index*2.35-0.64, p.y+side*(d/2+0.08)), roof)
     # New skyline beyond the canal: slender towers and a lit bridge.
     var tower_colors := [_mat(Color(0.19,0.31,0.37),0.28,0.35),_mat(Color(0.31,0.39,0.42),0.3,0.28),_mat(Color(0.23,0.27,0.32),0.25,0.4)]
-    for i in range(12):
-        var x := -68.0 + float(i)*12.2
-        var h := 30.0 + float((i*17)%29)
-        var width := 6.0 + float(i%3)*1.5
-        _box(world_root, Vector3(width,h,7.0), Vector3(x,h/2,-91), tower_colors[i%3], true)
-        for y in range(3, int(h)-2, 4):
-            _box(world_root, Vector3(width*0.78,0.055,0.08), Vector3(x,y,-87.42), _mat(Color(0.16,0.57,0.65),0.25,0.4))
+    if not _spawn_detailed_skyline():
+        for i in range(12):
+            var x := -68.0 + float(i)*12.2
+            var h := 30.0 + float((i*17)%29)
+            var width := 6.0 + float(i%3)*1.5
+            _box(world_root, Vector3(width,h,7.0), Vector3(x,h/2,-91), tower_colors[i%3], true)
+            for y in range(3, int(h)-2, 4):
+                _box(world_root, Vector3(width*0.78,0.055,0.08), Vector3(x,y,-87.42), _mat(Color(0.16,0.57,0.65),0.25,0.4))
     # Canal and old bus station.
     _box(world_root, Vector3(180,0.12,13), Vector3(0,-0.01,-63), _mat(Color(0.08,0.23,0.29),0.12,0.25))
     _box(world_root, Vector3(15,0.35,6), Vector3(-4,0.35,13), cream, true)
@@ -214,6 +216,42 @@ func _build_city() -> void:
     _make_npc("archivist",Vector3(-31,0,-8),Color(0.3,0.45,0.7))
     _make_npc("aina",Vector3(26,0,25),Color(0.72,0.36,0.52))
     _make_npc("tower",Vector3(0,0,-82),Color(0.3,0.7,0.65))
+
+func _spawn_detailed_old_town(positions: Array) -> bool:
+    var paths := [
+        "res://assets/quaternius_downtown/Building_Small_1.gltf",
+        "res://assets/quaternius_downtown/Building_Medium_2_001.gltf",
+        "res://assets/quaternius_downtown/Building_Large_2.gltf"
+    ]
+    var scenes: Array[PackedScene] = []
+    for path in paths:
+        if not ResourceLoader.exists(path):
+            return false
+        var packed := load(path) as PackedScene
+        if packed == null:
+            return false
+        scenes.append(packed)
+    for i in positions.size():
+        var instance := scenes[i % scenes.size()].instantiate() as Node3D
+        instance.position = Vector3(positions[i].x, 0.0, positions[i].y)
+        instance.scale = Vector3.ONE * [0.62, 0.48, 0.34][i % 3]
+        world_root.add_child(instance)
+    return true
+
+func _spawn_detailed_skyline() -> bool:
+    var path := "res://assets/quaternius_downtown/Building_Large_2.gltf"
+    if not ResourceLoader.exists(path):
+        return false
+    var packed := load(path) as PackedScene
+    if packed == null:
+        return false
+    for i in range(10):
+        var instance := packed.instantiate() as Node3D
+        var x := -64.0 + float(i) * 14.2
+        instance.position = Vector3(x, 0.0, -94.0 - float(i % 3) * 4.0)
+        instance.scale = Vector3.ONE * (0.72 + float(i % 4) * 0.08)
+        world_root.add_child(instance)
+    return true
 
 func _make_npc(id: String, pos: Vector3, color: Color) -> void:
     var npc := Node3D.new()
