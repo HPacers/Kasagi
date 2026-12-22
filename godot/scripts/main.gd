@@ -130,7 +130,7 @@ func _build_city() -> void:
     var old_positions := [Vector2(-24,-38),Vector2(-29,-8),Vector2(-25,24),Vector2(25,-42),Vector2(29,-7),Vector2(25,27),Vector2(-43,12),Vector2(43,15)]
     if not _spawn_detailed_old_town(old_positions):
         for i in old_positions.size():
-            var p := old_positions[i]
+            var p: Vector2 = old_positions[i]
             var w := 9.0 + float(i % 3) * 2.0
             var h := 7.5 + float(i % 4) * 1.6
             var d := 10.0 + float(i % 2) * 3.0
@@ -140,7 +140,7 @@ func _build_city() -> void:
             for floor_index in range(1, int(h/2.5)+1):
                 for side in [-1,1]:
                     for col in range(2):
-                        var wx := p.x + (float(col)-0.5)*w*0.52
+                        var wx: float = p.x + (float(col)-0.5)*w*0.52
                         _box(world_root, Vector3(1.05,1.15,0.10), Vector3(wx, floor_index*2.35, p.y+side*(d/2+0.06)), glass)
                         _box(world_root, Vector3(1.22,0.12,0.18), Vector3(wx, floor_index*2.35-0.64, p.y+side*(d/2+0.08)), roof)
     # New skyline beyond the canal: slender towers and a lit bridge.
@@ -369,11 +369,11 @@ func _process(_delta: float) -> void:
 func _interact() -> void:
     if nearby_npc=="" or dialog_panel.visible:
         return
-    var stage_npc := ["driver","archivist","aina","tower"][current_stage]
+    var stage_npc: String = ["driver","archivist","aina","tower"][current_stage]
     if nearby_npc!=stage_npc:
         _show_message("Здесь пока нечего искать. Следуй текущему заданию.")
         return
-    var key := {"driver":"ВОДИТЕЛЬ","archivist":"АРХИВАРИУС","aina":"АЙНА","tower":"СМОТРОВАЯ"}[nearby_npc]
+    var key: String = str({"driver":"ВОДИТЕЛЬ","archivist":"АРХИВАРИУС","aina":"АЙНА","tower":"СМОТРОВАЯ"}[nearby_npc])
     dialog_text.text=key+"\n\n"+DIALOGS[key]
     dialog_panel.visible=true
 
