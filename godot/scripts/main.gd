@@ -118,7 +118,7 @@ func _build_city() -> void:
     var glass := _mat(Color(0.09, 0.25, 0.32), 0.22, 0.48)
     var roof := _mat(Color(0.25, 0.22, 0.19))
     var grass := _mat(Color(0.19, 0.27, 0.18))
-    var road := _box(world_root, Vector3(180, 0.25, 180), Vector3(0, -0.18, 0), grass, true)
+    var road := _box(world_root, Vector3(360, 0.25, 360), Vector3(0, -0.18, 0), grass, true)
     _box(world_root, Vector3(16, 0.12, 180), Vector3(0, -0.03, 0), asphalt)
     _box(world_root, Vector3(180, 0.10, 12), Vector3(0, 0.00, -24), asphalt)
     _box(world_root, Vector3(4.5, 0.14, 180), Vector3(-10.2, 0.02, 0), concrete)
@@ -153,7 +153,7 @@ func _build_city() -> void:
             _box(world_root, Vector3(width,h,7.0), Vector3(x,h/2,-91), tower_colors[i%3], true)
             for y in range(3, int(h)-2, 4):
                 _box(world_root, Vector3(width*0.78,0.055,0.08), Vector3(x,y,-87.42), _mat(Color(0.16,0.57,0.65),0.25,0.4))
-    # Canal and old bus station.
+    _build_outer_districts(asphalt, concrete, grass, roof, brick)\n    # Canal and old bus station.
     _box(world_root, Vector3(180,0.12,13), Vector3(0,-0.01,-63), _mat(Color(0.08,0.23,0.29),0.12,0.25))
     _box(world_root, Vector3(15,0.35,6), Vector3(-4,0.35,13), cream, true)
     _box(world_root, Vector3(15.6,0.4,6.6), Vector3(-4,3.35,13), roof)
@@ -252,6 +252,57 @@ func _spawn_detailed_skyline() -> bool:
         instance.scale = Vector3.ONE * (0.72 + float(i % 4) * 0.08)
         world_root.add_child(instance)
     return true
+
+func _build_outer_districts(asphalt: Material, concrete: Material, grass: Material, roof: Material, brick: Material) -> void:
+    # The playable city extends beyond the central story route into residential,
+    # market and industrial districts. The main roads form a connected loop.
+    _box(world_root, Vector3(360, 0.12, 10), Vector3(0, -0.01, 92), asphalt)
+    _box(world_root, Vector3(10, 0.12, 360), Vector3(92, -0.01, 0), asphalt)
+    _box(world_root, Vector3(360, 0.12, 10), Vector3(0, -0.01, -132), asphalt)
+    _box(world_root, Vector3(10, 0.12, 360), Vector3(-132, -0.01, 0), asphalt)
+    _box(world_root, Vector3(28, 0.16, 22), Vector3(-102, 0.02, 112), concrete)
+    _box(world_root, Vector3(24, 0.16, 18), Vector3(116, 0.02, 110), concrete)
+    _box(world_root, Vector3(42, 0.12, 32), Vector3(112, -0.01, -112), grass)
+    _box(world_root, Vector3(360, 0.12, 14), Vector3(0, -0.03, 172), _mat(Color(0.39, 0.32, 0.23)))
+    # Residential blocks and market sheds use the imported, textured city kit.
+    var model_paths := [
+        "res://assets/quaternius_downtown/Building_Small_1.gltf",
+        "res://assets/quaternius_downtown/Building_Medium_2_001.gltf",
+        "res://assets/quaternius_downtown/Building_Large_2.gltf"
+    ]
+    var models: Array[PackedScene] = []
+    for path in model_paths:
+        if not ResourceLoader.exists(path):
+            return
+        var packed := load(path) as PackedScene
+        if packed == null:
+            return
+        models.append(packed)
+    var lots := [
+        Vector2(-112, -92), Vector2(-112, -62), Vector2(-112, -28),
+        Vector2(-112, 28), Vector2(-112, 62), Vector2(-112, 122),
+        Vector2(118, -84), Vector2(118, -48), Vector2(118, 22),
+        Vector2(118, 58), Vector2(118, 124), Vector2(70, 132)
+    ]
+    for i in lots.size():
+        var building := models[i % models.size()].instantiate() as Node3D
+        building.position = Vector3(lots[i].x, 0.0, lots[i].y)
+        building.scale = Vector3.ONE * [0.42, 0.36, 0.30][i % 3]
+        world_root.add_child(building)
+    # A quiet park and a small transport depot give the outskirts a second destination.
+    for i in range(7):
+        var tree := Node3D.new()
+        tree.position = Vector3(94.0 + float(i % 3) * 7.0, 0.0, -126.0 + float(i / 3) * 8.0)
+        world_root.add_child(tree)
+        _box(tree, Vector3(0.35, 2.2, 0.35), Vector3(0, 1.1, 0), brick)
+        var crown := MeshInstance3D.new()
+        var crown_mesh := SphereMesh.new()
+        crown_mesh.radius = 1.7
+        crown_mesh.height = 3.4
+        crown.mesh = crown_mesh
+        crown.position.y = 2.8
+        crown.material_override = grass
+        tree.add_child(crown)
 
 func _make_npc(id: String, pos: Vector3, color: Color) -> void:
     var npc := Node3D.new()
