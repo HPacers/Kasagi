@@ -87,7 +87,8 @@ jobs:
       - name: Export Android APK
         run: |
           mkdir -p godot/build
-          godot --headless --verbose --path godot --export-debug "Android" godot/build/KASARGI.apk
+          # Export paths are relative to the Godot project root (godot/), not the repository root.
+          godot --headless --verbose --path godot --export-debug "Android" build/KASARGI.apk
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
