@@ -19,6 +19,8 @@ jobs:
           unzip -q /tmp/godot.zip -d /tmp/godot
           chmod +x /tmp/godot/Godot_v4.5.1-stable_linux.x86_64
           sudo ln -sf /tmp/godot/Godot_v4.5.1-stable_linux.x86_64 /usr/local/bin/godot
+      - name: Fetch licensed city models
+        run: bash godot/tools/fetch_assets.sh
       - name: Import project
         run: godot --headless --editor --path godot --import --quit
       - name: Parse and run project
