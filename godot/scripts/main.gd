@@ -153,7 +153,8 @@ func _build_city() -> void:
             _box(world_root, Vector3(width,h,7.0), Vector3(x,h/2,-91), tower_colors[i%3], true)
             for y in range(3, int(h)-2, 4):
                 _box(world_root, Vector3(width*0.78,0.055,0.08), Vector3(x,y,-87.42), _mat(Color(0.16,0.57,0.65),0.25,0.4))
-    _build_outer_districts(asphalt, concrete, grass, roof, brick)\n    # Canal and old bus station.
+    _build_outer_districts(asphalt, concrete, grass, roof, brick)
+    # Canal and old bus station.
     _box(world_root, Vector3(180,0.12,13), Vector3(0,-0.01,-63), _mat(Color(0.08,0.23,0.29),0.12,0.25))
     _box(world_root, Vector3(15,0.35,6), Vector3(-4,0.35,13), cream, true)
     _box(world_root, Vector3(15.6,0.4,6.6), Vector3(-4,3.35,13), roof)
