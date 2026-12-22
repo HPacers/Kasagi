@@ -309,21 +309,35 @@ func _make_npc(id: String, pos: Vector3, color: Color) -> void:
     npc.name = id
     npc.position = pos
     world_root.add_child(npc)
-    var mesh := MeshInstance3D.new()
-    var capsule := CapsuleMesh.new()
-    capsule.radius=0.34
-    capsule.height=1.75
-    mesh.mesh=capsule
-    mesh.position.y=0.88
-    mesh.material_override=_mat(color)
-    npc.add_child(mesh)
-    var head := MeshInstance3D.new()
-    var sphere := SphereMesh.new()
-    sphere.radius=0.21
-    head.mesh=sphere
-    head.position.y=1.83
-    head.material_override=_mat(Color(0.68,0.48,0.34))
-    npc.add_child(head)
+    var character_path := "res://assets/characters/CesiumMan.glb"
+    if ResourceLoader.exists(character_path):
+        var packed := load(character_path) as PackedScene
+        if packed != null:
+            var model := packed.instantiate() as Node3D
+            model.scale = Vector3.ONE * 0.88
+            npc.add_child(model)
+            var animation_players := model.find_children("*", "AnimationPlayer", true, false)
+            if animation_players.size() > 0:
+                var animation_player := animation_players[0] as AnimationPlayer
+                var animation_names := animation_player.get_animation_list()
+                if animation_names.size() > 0:
+                    animation_player.play(animation_names[0])
+    else:
+        var mesh := MeshInstance3D.new()
+        var capsule := CapsuleMesh.new()
+        capsule.radius=0.34
+        capsule.height=1.75
+        mesh.mesh=capsule
+        mesh.position.y=0.88
+        mesh.material_override=_mat(color)
+        npc.add_child(mesh)
+        var head := MeshInstance3D.new()
+        var sphere := SphereMesh.new()
+        sphere.radius=0.21
+        head.mesh=sphere
+        head.position.y=1.83
+        head.material_override=_mat(Color(0.68,0.48,0.34))
+        npc.add_child(head)
     npc.set_meta("npc_id",id)
 
 func _spawn_player() -> void:
