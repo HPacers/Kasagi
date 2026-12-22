@@ -21,7 +21,8 @@ var camera_pivot: Node3D
 func _ready() -> void:
     name = "Player"
     var character_scene: PackedScene = null
-    if ResourceLoader.exists("res://assets/characters/CesiumMan.glb"):\n        character_scene = load("res://assets/characters/CesiumMan.glb") as PackedScene
+    if ResourceLoader.exists("res://assets/characters/CesiumMan.glb"):
+        character_scene = load("res://assets/characters/CesiumMan.glb") as PackedScene
     if character_scene != null:
         var character_model := character_scene.instantiate() as Node3D
         character_model.name = "DetailedCharacter"
