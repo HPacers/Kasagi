@@ -12,6 +12,7 @@ var current_stage := 0
 var nearby_npc := ""
 var time_of_day := 0.0
 var world_root: Node3D
+var saved_position := Vector3(0, 0, 21)
 
 const OBJECTIVES := [
     "Поговори с водителем у старой автобусной остановки",
@@ -27,6 +28,7 @@ const DIALOGS := {
 }
 
 func _ready() -> void:
+    _load_game()
     _setup_input()
     _build_environment()
     _build_city()
@@ -34,7 +36,6 @@ func _ready() -> void:
     _build_hud()
     _set_objective()
     _show_message("КАСАРГИ · СТАРЫЙ АВТОВОКЗАЛ")
-    get_viewport().set_embedding_subwindows(false)
 
 func _setup_input() -> void:
     _add_key("move_forward", KEY_W)
@@ -239,7 +240,7 @@ func _make_npc(id: String, pos: Vector3, color: Color) -> void:
 func _spawn_player() -> void:
     player = CharacterBody3D.new()
     player.set_script(PlayerScript)
-    player.position=Vector3(0,0,21)
+    player.position=saved_position
     add_child(player)
 
 func _build_hud() -> void:
@@ -348,6 +349,17 @@ func _close_dialog() -> void:
         objective_label.text="ГЛАВА 1 ЗАВЕРШЕНА\nИсследуй Касарги."
         _show_message("Ты открыл первую главу истории Касарги.")
     _save_game()
+
+func _load_game() -> void:
+    if not FileAccess.file_exists("user://kasargi_save.json"):
+        return
+    var file := FileAccess.open("user://kasargi_save.json", FileAccess.READ)
+    if file == null:
+        return
+    var parsed = JSON.parse_string(file.get_as_text())
+    if parsed is Dictionary:
+        current_stage = clampi(int(parsed.get("stage", 0)), 0, OBJECTIVES.size() - 1)
+        saved_position = Vector3(float(parsed.get("x", 0.0)), 0.0, float(parsed.get("z", 21.0)))
 
 func _save_game() -> void:
     var data={"stage":current_stage,"x":player.position.x,"z":player.position.z}
