@@ -8,9 +8,17 @@ trap 'rm -rf "$TMP"' EXIT
 git clone --depth 1 --filter=blob:none --sparse https://github.com/tilakpatell/tilakverse-assets.git "$TMP/assets"
 git -C "$TMP/assets" sparse-checkout set "quaternius/downtown-city-megakit/Exports/glTF (Godot)"
 
-mkdir -p "$ROOT/assets/quaternius_downtown"
-cp -a "$TMP/assets/quaternius/downtown-city-megakit/Exports/glTF (Godot)/." "$ROOT/assets/quaternius_downtown/"
-curl -fsSL "https://raw.githubusercontent.com/tilakpatell/tilakverse-assets/main/quaternius/downtown-city-megakit/License_Standard.txt" -o "$ROOT/assets/quaternius_downtown/LICENSE.txt"
+SRC="$TMP/assets/quaternius/downtown-city-megakit/Exports/glTF (Godot)"
+DST="$ROOT/assets/quaternius_downtown"
+mkdir -p "$DST"
 
-echo "Imported Quaternius Downtown City MegaKit glTF assets."
-find "$ROOT/assets/quaternius_downtown" -maxdepth 1 -type f | wc -l
+# Keep the actual imported payload focused: three prebuilt buildings plus their shared
+# geometry buffers and PBR texture atlases. Do not import hundreds of unused kit parts.
+for model in Building_Small_1.gltf Building_Medium_2_001.gltf Building_Large_2.gltf; do
+  cp "$SRC/$model" "$DST/"
+done
+find "$SRC" -maxdepth 1 -type f \( -name '*.bin' -o -name '*.png' \) -exec cp {} "$DST/" \;
+curl -fsSL "https://raw.githubusercontent.com/tilakpatell/tilakverse-assets/main/quaternius/downtown-city-megakit/License_Standard.txt" -o "$DST/LICENSE.txt"
+
+echo "Imported Quaternius building models and their PBR dependencies."
+du -sh "$DST"
