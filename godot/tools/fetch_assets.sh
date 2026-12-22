@@ -18,7 +18,7 @@ for model in Building_Small_1.gltf Building_Medium_2_001.gltf Building_Large_2.g
   cp "$SRC/$model" "$DST/"
 done
 find "$SRC" -maxdepth 1 -type f \( -name '*.bin' -o -name '*.png' \) -exec cp {} "$DST/" \;
-curl -fsSL "https://raw.githubusercontent.com/tilakpatell/tilakverse-assets/main/quaternius/downtown-city-megakit/License_Standard.txt" -o "$DST/LICENSE.txt"
+curl -fsSL "https://raw.githubusercontent.com/tilakpatell/tilakverse-assets/main/quaternius/downtown-city-megakit/License_Standard.txt" -o "$DST/LICENSE.txt"\n\nCHAR_DIR="$ROOT/assets/characters"\nmkdir -p "$CHAR_DIR"\ncurl -fsSL "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/CesiumMan/glTF-Binary/CesiumMan.glb" -o "$CHAR_DIR/CesiumMan.glb"\ncurl -fsSL "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/LICENSE" -o "$CHAR_DIR/GLTF-Sample-Assets-LICENSE.txt"
 
 echo "Imported Quaternius building models and their PBR dependencies."
 du -sh "$DST"
