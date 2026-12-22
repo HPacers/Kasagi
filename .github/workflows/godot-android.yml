@@ -82,10 +82,12 @@ jobs:
           export/android/debug_keystore_user = "androiddebugkey"
           export/android/debug_keystore_password = "android"
           EOF
+      - name: Initialize Godot Android export settings
+        run: godot --headless --editor --path godot --quit
       - name: Export Android APK
         run: |
           mkdir -p godot/build
-          godot --headless --path godot --export-debug "Android" godot/build/KASARGI.apk
+          godot --headless --verbose --path godot --export-debug "Android" godot/build/KASARGI.apk
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
